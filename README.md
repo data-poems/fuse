@@ -1,9 +1,8 @@
 # Fuse
 
-[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Live Site](https://img.shields.io/badge/live-dr.eamer.dev-brightgreen)](https://dr.eamer.dev/datavis/poems/fuse/)
-
 NASA GISTEMP global temperature anomaly data from 1880 to 2025, rendered as a particle system. It starts measured and cold. It does not stay that way.
+
+[View Fuse](https://dr.eamer.dev/datavis/poems/fuse/). Part of the [data poems collection](https://dr.eamer.dev/datavis/poems/) at dr.eamer.dev.
 
 ## What it does
 
@@ -32,7 +31,7 @@ The animation plays forward through 140+ years of data. You can control the spee
 
 - Vanilla JavaScript, Canvas API
 - Particle system with temperature-driven physics (velocity, color, glow)
-- NASA GISTEMP CSV loaded and cached locally (no CORS proxy)
+- NASA GISTEMP CSV loaded locally, with the browser's HTTP cache revalidated on each visit (no CORS proxy)
 - Helvetica Neue for clean, neutral UI text
 - Font Awesome for playback icons
 
@@ -43,7 +42,7 @@ fuse/
 ├── index.html      # HTML shell and styles
 ├── script.js       # Particle system, data loading, controls
 ├── nasa-data.csv   # Local copy of NASA GISTEMP GLB.Ts+dSST.csv
-└── social-card.png # 1200x630 Open Graph image
+└── social-card.png # 3414×1690 Open Graph image
 ```
 
 ## Updating the data
@@ -68,12 +67,8 @@ python3 -m http.server 8000
 
 Opening `index.html` directly may hit CORS restrictions on the CSV. Use the server.
 
-## Author
-
-Luke Steuber · [lukesteuber.com](https://lukesteuber.com) · [@lukesteuber.com](https://bsky.app/profile/lukesteuber.com) on Bluesky
-
-Part of the [data poems collection](https://dr.eamer.dev/datavis/poems/) at dr.eamer.dev.
+The visualization uses the bundled CSV snapshot; it does not fetch NASA updates automatically. If the CSV cannot be loaded or contains no readings, an error appears instead of simulated data. Font Awesome icons and analytics load from external services.
 
 ## License
 
-MIT
+MIT. See [LICENSE](LICENSE).
