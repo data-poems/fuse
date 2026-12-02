@@ -1,6 +1,5 @@
 // --- CONFIGURATION ---
 const NASA_URL = "nasa-data.csv"; // Local copy, no CORS proxy needed
-const STORAGE_KEY = "nasa_temp_data_v2";
 
 let tempData = [];
 let dataLoaded = false;
@@ -124,52 +123,35 @@ function initVisualization() {
       }
     }
     console.log("Processed data points:", tempData.length);
+    if (tempData.length === 0) throw new Error("No temperature readings found");
     if (liveText) liveText.textContent = `BUFFER: ${tempData.length} POINTS`;
     dataLoaded = true;
     console.log("dataLoaded set to true");
   }
 
-  function loadFallbackData() {
-    const annualData = [
-      { year: 1880, anomaly: -0.16 }, { year: 1900, anomaly: -0.08 },
-      { year: 1920, anomaly: -0.27 }, { year: 1940, anomaly: 0.13 },
-      { year: 1960, anomaly: -0.03 }, { year: 1980, anomaly: 0.26 },
-      { year: 2000, anomaly: 0.39 }, { year: 2024, anomaly: 1.31 }
-    ];
-    tempData = [];
-    let prev = annualData[0];
-    for (let y = 1880; y <= 2025; y++) {
-      const match = annualData.find((d) => d.year === y);
-      const val = match ? match.anomaly : prev.anomaly;
-      if (match) prev = match;
-      for (let m = 1; m <= 12; m++) tempData.push({ year: y, month: m, anomaly: val });
-    }
-    dataLoaded = true;
-  }
-
-  const cachedData = localStorage.getItem(STORAGE_KEY);
-  console.log("Cached data exists:", !!cachedData);
-  if (cachedData) {
-    console.log("Using cached data");
-    processCSV(cachedData);
-  } else {
-    console.log("Fetching fresh data from NASA...");
-    if (liveText) liveText.textContent = "FETCHING...";
-    fetch(NASA_URL)
-      .then((res) => {
-        if (!res.ok) throw new Error("Network");
-        return res.text();
-      })
-      .then((text) => {
-        localStorage.setItem(STORAGE_KEY, text);
-        processCSV(text);
-      })
-      .catch((e) => {
-        console.error("Fetch failed:", e);
-        console.log("Loading fallback data");
-        loadFallbackData();
-      });
-  }
+  if (yearEl) yearEl.textContent = "";
+  if (monthEl) monthEl.textContent = "LOADING";
+  if (tempEl) tempEl.textContent = "";
+  if (liveText) liveText.textContent = "FETCHING...";
+  // Revalidate the browser's HTTP cache on every visit so CSV updates are visible.
+  // Avoid localStorage: blocked storage or quota limits must not prevent loading.
+  fetch(NASA_URL, { cache: "no-cache" })
+    .then((res) => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.text();
+    })
+    .then(processCSV)
+    .catch((e) => {
+      console.error("Data load failed:", e);
+      tempData = [];
+      dataLoaded = false;
+      if (monthEl) monthEl.textContent = "ERROR";
+      if (tempEl) tempEl.textContent = "Reload to retry.";
+      if (liveText) {
+        liveText.setAttribute("role", "alert");
+        liveText.textContent = "TEMPERATURE DATA UNAVAILABLE";
+      }
+    });
 
   // --- VISUALIZATION ---
   class PillarParticle {
